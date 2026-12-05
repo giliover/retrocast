@@ -69,3 +69,33 @@ class KeyboardTests(unittest.TestCase):
     def test_help_in_fullscreen(self):
         h=Harness(); h.video_fullscreen=True; h.key(pg.K_k); self.assertTrue(h.help_open)
         h.key(pg.K_ESCAPE); self.assertFalse(h.help_open); self.assertTrue(h.video_fullscreen)
+
+    def test_escape_never_exits_main_screen(self):
+        h=Harness(); h.running=True
+        h.key(pg.K_ESCAPE)
+        self.assertTrue(h.running)
+        h.url_active=True; h.key(pg.K_ESCAPE)
+        self.assertTrue(h.running); self.assertFalse(h.url_active)
+
+    def test_ctrl_c_exits_from_any_focus(self):
+        for focus in ('url_active','history_open','help_open','subscriptions_open','video_fullscreen'):
+            h=Harness(); h.running=True; setattr(h,focus,True)
+            h.handle_key(SimpleNamespace(key=pg.K_c,mod=pg.KMOD_CTRL,unicode=''))
+            self.assertFalse(h.running,focus)
+        h=Harness(); calls=[]; h.action=calls.append; h.key(pg.K_c)
+        self.assertEqual(calls,['sub'])
+
+    def test_change_video_and_model_shortcuts(self):
+        h=Harness(); calls=[]; h.action=calls.append
+        h.key(pg.K_m); h.key(pg.K_n)
+        self.assertEqual(calls,['change_video','model'])
+        h.video_fullscreen=True; h.key(pg.K_m)
+        self.assertEqual(calls[-1],'change_video')
+
+    def test_change_video_selects_source_without_stopping(self):
+        h=Harness(); h.url='https://www.twitch.tv/example'; h.refresh_suggestions=lambda:None
+        h.key(pg.K_m)
+        self.assertTrue(h.url_active)
+        self.assertTrue(h.field_cursor('url').selected)
+        h.handle_key(SimpleNamespace(key=pg.K_m,mod=0,unicode='m'))
+        self.assertEqual(h.url,'m')

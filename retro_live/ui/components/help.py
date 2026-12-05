@@ -2,12 +2,12 @@
 import pygame
 
 SHORTCUTS=(
- ('ENTER','watch'), ('U','edit_source'), ('TAB','autocomplete'), ('CTRL+V','paste'), ('←/→','move_cursor'), ('HOME/END','cursor_edges'), ('CTRL+A','select_text'), ('CTRL+U','clear_field'), ('DEL/BACKSPACE','delete_text'),
+ ('ENTER','watch'), ('U','edit_source'), ('M','change_video'), ('N','model'), ('TAB','autocomplete'), ('CTRL+V','paste'), ('←/→','move_cursor'), ('HOME/END','cursor_edges'), ('CTRL+A','select_text'), ('CTRL+U','clear_field'), ('DEL/BACKSPACE','delete_text'),
  ('H','history'), ('B','subscriptions'), ('A (B)','subscription_add'), ('R (H/B)','subscription_refresh'), ('DEL (B)','subscription_remove'), ('O (H)','history_sort_help'), ('/ (H)','history_search_help'), ('SPACE','pause_resume'), ('↑/↓','volume'), ('C','toggle_sub'),
  ('F/F11','fullscreen'), ('X','stop'), ('S','save'), ('L','speech'), ('T','theme'), ('I','ui_lang'),
  ('PgUp/PgDn','navigate'), ('END','return_live'), ('Q','quality'), ('P','priority'), ('V','fps'),
  ('[/]','fps_adjust'), ('A','auto'), ('-/=','buffer_adjust'), ('R','retries'), (',/.','timeout_adjust'),
- ('F3','performance'), ('K','help'), ('ESC','close'),
+ ('F3','performance'), ('K','help'), ('ESC','close'), ('CTRL+C','exit'),
 )
 
 class HelpMixin:

@@ -7,7 +7,7 @@ from retro_live.ui.components.text_input import TextCursor
 
 ACTIONS = {
     pg.K_RETURN:'play', pg.K_SPACE:'pause', pg.K_UP:'vol_up',
-    pg.K_DOWN:'vol_down', pg.K_x:'stop', pg.K_s:'save', pg.K_m:'model',
+    pg.K_DOWN:'vol_down', pg.K_x:'stop', pg.K_s:'save', pg.K_n:'model',
     pg.K_l:'lang', pg.K_t:'theme', pg.K_i:'ui_language', pg.K_c:'sub',
     pg.K_h:'history', pg.K_q:'quality', pg.K_p:'priority', pg.K_v:'fps',
     pg.K_LEFTBRACKET:'fps_down', pg.K_RIGHTBRACKET:'fps_up',
@@ -20,6 +20,9 @@ ACTIONS = {
 class KeyboardMixin:
     def handle_key(self, event):
         key = event.key
+        if key == pg.K_c and getattr(event, "mod", 0) & pg.KMOD_CTRL:
+            self.running=False
+            return
         if getattr(self, 'subscriptions_open', False):
             self.handle_subscriptions(event)
             return
@@ -34,6 +37,7 @@ class KeyboardMixin:
             return
         if self.video_fullscreen:
             if key in (pg.K_ESCAPE, pg.K_F11, pg.K_f): self.action('fullscreen')
+            elif key == pg.K_m: self.action('change_video')
             elif key == pg.K_x: self.action('stop'); self.action('fullscreen')
             elif key in (pg.K_SPACE,pg.K_c,pg.K_UP,pg.K_DOWN): self.action(ACTIONS[key])
             return
@@ -87,7 +91,8 @@ class KeyboardMixin:
             else:
                 if self.edit_field(event,"url",2048): self.refresh_suggestions()
             return
-        if key == pg.K_ESCAPE: self.running=False
+        if key == pg.K_ESCAPE: return
+        elif key == pg.K_m: self.action('change_video')
         elif key in (pg.K_F11,pg.K_f): self.action('fullscreen')
         elif key == pg.K_F3: self.perf_visible=not self.perf_visible
         elif key == pg.K_b: self.open_subscriptions()

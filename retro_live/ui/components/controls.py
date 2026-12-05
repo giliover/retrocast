@@ -8,7 +8,13 @@ from ...i18n import next_language
 class ControlsMixin:
     def action(self,name):
         try:
-            if name=='play':
+            if name=='change_video':
+                if self.video_fullscreen: self.toggle_video_fullscreen()
+                self.url_active=True
+                self.field_cursor('url').reset(self.url)
+                self.refresh_suggestions()
+                self.field_cursor('url').edit(self.url,'all', '',2048)
+            elif name=='play':
                 self.session.config.url=normalize_source(self.url)
                 self.url=self.session.config.url
                 validate_source(self.url)

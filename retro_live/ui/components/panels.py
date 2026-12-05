@@ -19,9 +19,10 @@ class PanelsMixin:
         self.txt(self.tr('source'),30,82,self.palette.accent,self.small,maxwidth=105)
         self.url_box=pygame.Rect(145,76,max(100,w-177),30)
         self.draw_text_input(self.url_box,self.url,self.field_cursor('url'),self.url_active,self.tr('source_hint'))
-        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [U] {self.tr('source')}  [H] {self.tr('history')}  [B] {self.tr('subscriptions')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
+        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [M] {self.tr('change_video')}  [H] {self.tr('history')}  [B] {self.tr('subscriptions')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
         video_w=max(320,int((w-58)*0.64)); right_x=video_w+38; right_w=w-right_x-20
-        video=pygame.Rect(20,155,video_w,max(1,h-303))
+        settings_height=self.settings_height(w)
+        video=pygame.Rect(20,155,video_w,max(1,h-211-settings_height))
         self.video_rect=video
         self.draw_video_region(video)
         self.rect((right_x,video.y,right_w,video.height))
@@ -39,13 +40,13 @@ class PanelsMixin:
 
         self.txt(self.transcript_page.label(len(rows))+(' '+self.tr('live' if self.transcript_follow else 'hold')),right_x+right_w-150,video.y+14,self.palette.accent,self.small)
 
-        # Two rows: playback/appearance and processing settings.
+        # Responsive settings grid.
         bottom=video.bottom+10
-        self.rect((20,bottom,w-40,92))
+        self.rect((20,bottom,w-40,settings_height))
         self.draw_settings(w,bottom)
         status=self.session.status or self.notice
         self.txt(translate_status(self.preferences.language,status),24,h-44,self.palette.warning if 'ERRO' in status or 'VIDEO:' in status else self.palette.muted,self.small,maxwidth=w-48)
-        self.txt(f"[TAB] {self.tr('autocomplete')}  [X] {self.tr('stop')}  [S] {self.tr('save')}  [PgUp/PgDn] {self.tr('navigate')}  [END] {self.tr('live')}  [ESC] {self.tr('exit')}",24,h-26,self.palette.accent,self.small,maxwidth=w-48)
+        self.txt(f"[TAB] {self.tr('autocomplete')}  [X] {self.tr('stop')}  [S] {self.tr('save')}  [PgUp/PgDn] {self.tr('navigate')}  [END] {self.tr('live')}  [CTRL+C] {self.tr('exit')}",24,h-26,self.palette.accent,self.small,maxwidth=w-48)
         self.draw_suggestions()
         if self.history_open: self.draw_history()
         if self.perf_visible: self.draw_performance()

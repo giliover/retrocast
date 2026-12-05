@@ -85,6 +85,20 @@ class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, Primitives
         return url in self.history.items or self.subscriptions.contains(url)
 
     def run(self):
+        try:
+            self._run_loop()
+        except KeyboardInterrupt:
+            self.running=False
+        finally:
+            try:
+                self.history_status.close()
+            finally:
+                try:
+                    self.session.close()
+                finally:
+                    pygame.quit()
+
+    def _run_loop(self):
         pygame.event.set_blocked([pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEWHEEL])
         self.draw()
         while self.running:
@@ -163,8 +177,3 @@ class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, Primitives
                     logging.getLogger("retrocast.application").info("subtitle_ui enabled=%s caption_present=%s fullscreen=%s frame_present=%s", self.subtitle, bool(self.session.caption), self.video_fullscreen, self.frame is not None)
                 self.perf_metrics,self.perf_counts=report
                 if self.perf_visible: self.draw()
-        self.history_status.close()
-        self.session.close()
-        pygame.quit()
-
-
