@@ -8,12 +8,9 @@ from ...i18n import next_language
 class ControlsMixin:
     def action(self,name):
         try:
-            if name=='change_video':
-                if self.video_fullscreen: self.toggle_video_fullscreen()
-                self.url_active=True
-                self.field_cursor('url').reset(self.url)
-                self.refresh_suggestions()
-                self.field_cursor('url').edit(self.url,'all', '',2048)
+            if name=='mute':
+                self.audio_muted = not self.audio_muted
+                self.apply_volume()
             elif name=='play':
                 self.session.config.url=normalize_source(self.url)
                 self.url=self.session.config.url
@@ -21,7 +18,7 @@ class ControlsMixin:
                 self.history.add(self.url)
                 self.show_suggestions=False
                 self.url_active=False
-                self.session.start(); self.session.video.set_volume(self.volume); self.frame=None; self._scaled_frame=None; self._scaled_frame_key=None; self.transcript_page.reset(); self.transcript_follow=True
+                self.session.start(); self.apply_volume(); self.frame=None; self._scaled_frame=None; self._scaled_frame_key=None; self.transcript_page.reset(); self.transcript_follow=True
             elif name in ('delay_down','delay_up'):
                 self.session.config.delay=max(10,min(120,self.session.config.delay+(5 if name=='delay_up' else -5)))
                 self.session.video.set_delay(self.session.config.delay)
@@ -88,8 +85,8 @@ class ControlsMixin:
                 self.session.set_subtitles(not self.subtitle)
                 self.subtitle=self.session.subtitles_enabled
             elif name=='fullscreen': self.toggle_video_fullscreen()
-            elif name=='vol_down': self.volume=round(max(0,self.volume-0.05),2); self.session.video.set_volume(self.volume)
-            elif name=='vol_up': self.volume=round(min(1,self.volume+0.05),2); self.session.video.set_volume(self.volume)
+            elif name=='vol_down': self.volume=round(max(0,self.volume-0.05),2); self.apply_volume()
+            elif name=='vol_up': self.volume=round(min(1,self.volume+0.05),2); self.apply_volume()
             elif name=='model':
                 models=['tiny','base','small','medium']
                 i=models.index(self.session.config.model) if self.session.config.model in models else 0
@@ -111,6 +108,9 @@ class ControlsMixin:
         except Exception as exc:
             self.session.status='ERRO: '+type(exc).__name__
 
+
+    def apply_volume(self):
+        self.session.video.set_volume(0.0 if self.audio_muted else self.volume)
 
     def refresh_suggestions(self):
         self.suggestions=suggest(self.url, self.history.items)

@@ -37,7 +37,7 @@ class KeyboardMixin:
             return
         if self.video_fullscreen:
             if key in (pg.K_ESCAPE, pg.K_F11, pg.K_f): self.action('fullscreen')
-            elif key == pg.K_m: self.action('change_video')
+            elif key == pg.K_m: self.action('mute')
             elif key == pg.K_x: self.action('stop'); self.action('fullscreen')
             elif key in (pg.K_SPACE,pg.K_c,pg.K_UP,pg.K_DOWN): self.action(ACTIONS[key])
             return
@@ -92,7 +92,7 @@ class KeyboardMixin:
                 if self.edit_field(event,"url",2048): self.refresh_suggestions()
             return
         if key == pg.K_ESCAPE: return
-        elif key == pg.K_m: self.action('change_video')
+        elif key == pg.K_m: self.action('mute')
         elif key in (pg.K_F11,pg.K_f): self.action('fullscreen')
         elif key == pg.K_F3: self.perf_visible=not self.perf_visible
         elif key == pg.K_b: self.open_subscriptions()

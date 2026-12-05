@@ -23,7 +23,7 @@ class SettingsMixin:
             f"[C] {t('sub_on' if self.subtitle else 'sub_off')}",
             f"[↑/↓] {t('volume')} {round(self.volume*100)}%",
             f"[F] {t('fullscreen')}",
-            f"[M] {t('change_video')}",
+            f"[M] {t('unmute' if self.audio_muted else 'mute')}",
             f"[L] {t('speech')}: {t('auto') if c.language == 'auto' else c.language.upper()}",
             f"[T] {t('theme')}: {t(self.preferences.theme)}",
             f"[I] {t('ui_lang')}: {self.preferences.language.upper()}",

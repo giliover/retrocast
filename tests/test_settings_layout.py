@@ -12,7 +12,7 @@ class LayoutTests(unittest.TestCase):
         h=settings.SettingsMixin()
         h.tr=lambda key:key
         h.session=SimpleNamespace(config=SimpleNamespace(priority='balanced',language='auto',quality='auto',fps_limit=0,model='base',delay=15),video=SimpleNamespace(paused=False))
-        h.subtitle=True; h.volume=.8; h.preferences=SimpleNamespace(theme='phosphor',language='pt')
+        h.subtitle=True; h.volume=.8; h.audio_muted=False; h.preferences=SimpleNamespace(theme='phosphor',language='pt')
         h.palette=SimpleNamespace(accent=1,text=2); h.tiny=None
         for width in (640,800,1180,1580):
             calls=[]

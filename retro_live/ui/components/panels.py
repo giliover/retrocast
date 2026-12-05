@@ -19,7 +19,7 @@ class PanelsMixin:
         self.txt(self.tr('source'),30,82,self.palette.accent,self.small,maxwidth=105)
         self.url_box=pygame.Rect(145,76,max(100,w-177),30)
         self.draw_text_input(self.url_box,self.url,self.field_cursor('url'),self.url_active,self.tr('source_hint'))
-        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [M] {self.tr('change_video')}  [H] {self.tr('history')}  [B] {self.tr('subscriptions')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
+        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [M] {self.tr('unmute' if self.audio_muted else 'mute')}  [H] {self.tr('history')}  [B] {self.tr('subscriptions')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
         video_w=max(320,int((w-58)*0.64)); right_x=video_w+38; right_w=w-right_x-20
         settings_height=self.settings_height(w)
         video=pygame.Rect(20,155,video_w,max(1,h-211-settings_height))

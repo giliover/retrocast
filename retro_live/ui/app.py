@@ -46,6 +46,7 @@ class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, Primitives
         self.url_active=False
         self.url=''
         self.volume=0.8
+        self.audio_muted=False
         self.video_fullscreen=False
         self._window_size=(1180,800)
         self.subtitle=True

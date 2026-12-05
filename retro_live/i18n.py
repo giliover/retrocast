@@ -58,5 +58,6 @@ MESSAGES['pt'].update(subscriptions='MEUS INSCRITOS', subscription_add='ADICIONA
 MESSAGES['en'].update(subscriptions='MY SUBSCRIPTIONS', subscription_add='ADD CHANNEL', subscription_refresh='REFRESH STATUS', subscription_remove='REMOVE', subscription_empty='NO SUBSCRIPTIONS', subscription_added='CHANNEL ADDED', subscription_duplicate='ALREADY SUBSCRIBED', subscription_invalid='INVALID HANDLE OR LIMIT REACHED', subscription_save_error='COULD NOT SAVE SUBSCRIPTIONS', subscription_removed='CHANNEL REMOVED')
 MESSAGES['es'].update(subscriptions='MIS SUSCRIPCIONES', subscription_add='AÑADIR CANAL', subscription_refresh='ACTUALIZAR ESTADO', subscription_remove='ELIMINAR', subscription_empty='SIN SUSCRIPCIONES', subscription_added='CANAL AÑADIDO', subscription_duplicate='YA SUSCRITO', subscription_invalid='NOMBRE INVÁLIDO O LÍMITE ALCANZADO', subscription_save_error='ERROR AL GUARDAR SUSCRIPCIONES', subscription_removed='CANAL ELIMINADO')
 
-for language, label in (("pt", "MUDAR VÍDEO"), ("en", "CHANGE VIDEO"), ("es", "CAMBIAR VIDEO")):
-    MESSAGES[language]["change_video"] = label
+MESSAGES['pt'].update(mute='MUTAR', unmute='REATIVAR ÁUDIO', toggle_mute='MUTAR / REATIVAR ÁUDIO')
+MESSAGES['en'].update(mute='MUTE', unmute='UNMUTE', toggle_mute='MUTE / UNMUTE')
+MESSAGES['es'].update(mute='SILENCIAR', unmute='REACTIVAR AUDIO', toggle_mute='SILENCIAR / REACTIVAR AUDIO')

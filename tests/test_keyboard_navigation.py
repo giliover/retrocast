@@ -85,17 +85,25 @@ class KeyboardTests(unittest.TestCase):
         h=Harness(); calls=[]; h.action=calls.append; h.key(pg.K_c)
         self.assertEqual(calls,['sub'])
 
-    def test_change_video_and_model_shortcuts(self):
+    def test_mute_and_model_shortcuts(self):
         h=Harness(); calls=[]; h.action=calls.append
         h.key(pg.K_m); h.key(pg.K_n)
-        self.assertEqual(calls,['change_video','model'])
+        self.assertEqual(calls,['mute','model'])
         h.video_fullscreen=True; h.key(pg.K_m)
-        self.assertEqual(calls[-1],'change_video')
+        self.assertEqual(calls[-1],'mute')
 
-    def test_change_video_selects_source_without_stopping(self):
-        h=Harness(); h.url='https://www.twitch.tv/example'; h.refresh_suggestions=lambda:None
+    def test_mute_restores_volume_and_keeps_video_focus(self):
+        h=Harness(); h.volume=.8; h.audio_muted=False
+        calls=[]; h.session.video=SimpleNamespace(set_volume=calls.append)
         h.key(pg.K_m)
-        self.assertTrue(h.url_active)
-        self.assertTrue(h.field_cursor('url').selected)
+        self.assertTrue(h.audio_muted); self.assertFalse(h.url_active)
+        h.key(pg.K_UP)
+        self.assertEqual(calls,[0.0,0.0])
+        h.video_fullscreen=True; h.key(pg.K_m)
+        self.assertFalse(h.audio_muted); self.assertTrue(h.video_fullscreen)
+        self.assertEqual(calls[-1],.85)
+
+    def test_m_is_text_in_url_field(self):
+        h=Harness(); h.url_active=True; h.url=''; h.refresh_suggestions=lambda:None
         h.handle_key(SimpleNamespace(key=pg.K_m,mod=0,unicode='m'))
         self.assertEqual(h.url,'m')
