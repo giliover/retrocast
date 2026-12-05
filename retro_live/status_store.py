@@ -1,4 +1,5 @@
 """Private, persistent last-known status shared by both channel lists."""
+import math
 import os
 import re
 from pathlib import Path
@@ -35,8 +36,21 @@ class StatusStore:
             data = read_json(self.path, 8 * 1024 * 1024)
             if not isinstance(data, dict):
                 return {}
-            return {key: state for url, state in list(data.items())[-LIMIT:]
-                    if (key := status_key(url)) and isinstance(state, str) and state in STATES}
+            cache = {}
+            for url, record in list(data.items())[-LIMIT:]:
+                key = status_key(url)
+                if isinstance(record, str):  # Legacy cache: age is unavailable.
+                    record = {'state': record, 'updated_at': None}
+                if not key or not isinstance(record, dict):
+                    continue
+                state = record.get('state')
+                timestamp = record.get('updated_at')
+                if not isinstance(state, str) or state not in STATES:
+                    continue
+                if type(timestamp) not in (int, float) or not math.isfinite(timestamp) or timestamp < 0:
+                    timestamp = None
+                cache[key] = {'state': state, 'updated_at': timestamp}
+            return cache
         except (OSError, ValueError, TypeError):
             return {}
 

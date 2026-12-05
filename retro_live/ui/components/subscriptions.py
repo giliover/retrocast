@@ -118,7 +118,7 @@ class SubscriptionsMixin:
         for i,url in enumerate(self.subscription_page.view(rows)):
             absolute = self.subscription_page.page*self.subscription_page.page_size+i
             rect = pg.Rect(box.x+16,box.y+112+i*32,width-32,30)
-            self.draw_channel_row(rect,self.subscriptions.nick(self.subscription_platform,url),self.history_status.state(url),absolute==self.subscription_index)
+            self.draw_channel_row(rect,self.subscriptions.nick(self.subscription_platform,url),self.history_status.state(url),absolute==self.subscription_index, self.history_status.age(url))
         if self.subscription_notice:
             self.txt(self.tr(self.subscription_notice),box.x+16,box.bottom-62,self.palette.warning,self.small,maxwidth=width-32)
         hint = '[ENTER] '+self.tr('saved')+'  [ESC] '+self.tr('close') if self.subscription_editing else '[TAB] Twitch/YouTube  [↑/↓] [PgUp/PgDn] '+self.subscription_page.label(len(rows))

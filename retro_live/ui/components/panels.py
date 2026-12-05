@@ -107,7 +107,7 @@ class PanelsMixin:
             rect=pygame.Rect(box.x+18,box.y+102+i*34,box.width-36,30)
             absolute=self.history_page.page*self.history_page.page_size+i
             selected=absolute==self.history_index
-            self.draw_channel_row(rect, f'{absolute+1:02d}  {url}', self.history_status.state(url), selected)
+            self.draw_channel_row(rect, f'{absolute+1:02d}  {url}', self.history_status.state(url), selected, self.history_status.age(url))
         y=box.bottom-45
         self.txt((f"[CTRL+U] {self.tr('clear_field')} [ENTER] {self.tr('history_search')} [ESC] {self.tr('close')}" if editing else '[PgUp/PgDn] '+self.history_page.label(len(items))+f" [↑/↓] {self.tr('select')} [ENTER] {self.tr('open')} [ESC] {self.tr('close')}"),box.x+20,y+6,self.palette.accent,self.small,maxwidth=box.width-40)
 

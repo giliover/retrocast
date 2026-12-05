@@ -85,10 +85,27 @@ class HistoryStatusTests(unittest.TestCase):
         self.assertEqual(status.workers, [])
         status.results.put_nowait((URL, 'unknown'))
         status.poll([])
-        self.assertEqual(self.store.load(), {URL: 'unknown'})
+        self.assertEqual(self.store.load()[URL]['state'], 'unknown')
 
     def test_corrupt_and_unsafe_cache(self):
         self.store.path.write_text('{broken')
         self.assertEqual(self.store.load(), {})
         self.store.save({URL: 'online', URL+'?token=secret': 'online', URL+'2': 'bad'})
-        self.assertEqual(self.store.load(), {URL: 'online'})
+        self.assertEqual(self.store.load(), {URL: {'state': 'online', 'updated_at': None}})
+
+    def test_age_persists_and_same_state_refreshes(self):
+        now = [1000.0]
+        status = HistoryStatus(store=self.store, clock=lambda: now[0])
+        self.assertEqual(status.age(URL), '')
+        status.results.put_nowait((URL, 'online', now[0]))
+        status.poll([])
+        now[0] += 300
+        other = HistoryStatus(store=self.store, clock=lambda: now[0])
+        self.assertEqual(other.age(URL), '(~5m)')
+        now[0] += 900
+        self.assertEqual(other.age(URL), '(~20m)')
+        now[0] += 660
+        self.assertEqual(other.age(URL), '(+30m)')
+        other.results.put_nowait((URL, 'online', now[0]))
+        other.poll([])
+        self.assertEqual(HistoryStatus(store=self.store, clock=lambda: now[0]).age(URL), '(~0m)')

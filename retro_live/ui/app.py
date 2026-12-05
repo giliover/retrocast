@@ -122,6 +122,11 @@ class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, Primitives
             status_changed=self.history_status.poll(self.is_tracked_channel)
             if status_changed and self.history_open:
                 self.apply_history_results()
+            # Refresh the age label locally once per minute, never re-probe.
+            age_tick = int(time.monotonic() // 60)
+            if self.history_open or self.subscriptions_open:
+                dirty = dirty or age_tick != getattr(self, '_status_age_tick', None)
+                self._status_age_tick = age_tick
             dirty=dirty or (status_changed and (self.history_open or self.subscriptions_open))
             dirty=dirty or changed or old_status!=self.session.status or old_caption!=self.session.caption
             if self.session.running and self.session.video.position is None and self.frame is not None:

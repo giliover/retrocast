@@ -45,7 +45,7 @@ def probe(url):
 
 class HistoryStatus:
     """Main thread owns cache/pending; workers communicate only via queues."""
-    def __init__(self, checker=probe, clock=time.monotonic, store=None):
+    def __init__(self, checker=probe, clock=time.time, store=None):
         self.checker = checker
         self.clock = clock
         self.store = store if store is not None else StatusStore()
@@ -83,7 +83,7 @@ class HistoryStatus:
             MONITOR.increment('history.' + state)
             LOG.info('history_probe state=%s reason=%s elapsed_ms=%.1f', state, reason, elapsed*1000)
             if not self.stop.is_set():
-                self.results.put_nowait((url, state))
+                self.results.put_nowait((url, state, self.clock()))
 
     def request(self, urls, force=False):
         if self.stop.is_set():
@@ -115,16 +115,19 @@ class HistoryStatus:
         changed = False
         for _ in range(CAPACITY):
             try:
-                url, state = self.results.get_nowait()
+                result = self.results.get_nowait()
+                url, state = result[:2]
+                timestamp = result[2] if len(result) == 3 else self.clock()
             except queue.Empty:
                 break
             key = status_key(url)
             self.pending.discard(key)
             if key and state in STATES:
-                if self.cache.get(key) != state:
+                record = {'state': state, 'updated_at': timestamp}
+                if self.cache.get(key) != record:
                     if key not in self.cache and len(self.cache) >= LIMIT:
                         del self.cache[next(iter(self.cache))]
-                    self.cache[key] = state
+                    self.cache[key] = record
                     self.dirty = True
             changed = True
         if changed:
@@ -144,7 +147,12 @@ class HistoryStatus:
         key = status_key(url)
         if key in self.pending:
             return 'checking'
-        return self.cache.get(key, 'unknown')
+        return self.cache.get(key, {}).get('state', 'unknown')
+
+    def age(self, url):
+        from .status_age import format_age
+        timestamp = self.cache.get(status_key(url), {}).get('updated_at')
+        return format_age(timestamp, self.clock())
 
     def prune(self, history):
         # Keep last-known results even after a channel leaves either list.
