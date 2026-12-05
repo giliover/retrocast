@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from retro_live.subscriptions import Subscriptions, channel_url
 from retro_live.history_status import HistoryStatus
+from retro_live.status_store import StatusStore
 
 
 class SubscriptionTests(unittest.TestCase):
@@ -38,14 +39,14 @@ class SubscriptionTests(unittest.TestCase):
     def test_shared_status_membership(self):
         self.store.add('twitch', 'example')
         url = self.store.rows('twitch')[0]
-        status = HistoryStatus()
+        status = HistoryStatus(store=StatusStore(self.path.with_name("status.json")))
         self.addCleanup(status.close)
         status.results.put_nowait((url, 'online'))
         self.assertTrue(status.poll(self.store.contains))
         self.assertEqual(status.state(url), 'online')
         self.store.remove('twitch', url)
         status.prune(self.store.contains)
-        self.assertEqual(status.state(url), 'unknown')
+        self.assertEqual(status.state(url), 'online')
 
     def test_snapshot_reused_and_limit(self):
         self.store.add('twitch', 'example')

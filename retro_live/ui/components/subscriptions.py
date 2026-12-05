@@ -27,20 +27,17 @@ class SubscriptionsMixin:
         self.subscription_page.page_size = max(1, min(8, (height-180)//32))
         self.subscription_page.page = self.subscription_index//self.subscription_page.page_size
 
-    def request_subscriptions(self, force=False):
-        self.history_status.cancel_queued()
-        self.history_status.request(self.subscription_page.view(self.subscription_rows()), force=force)
+    def reload_subscriptions(self):
+        self.history_status.request(self.subscription_page.view(self.subscription_rows()), force=True)
 
     def open_subscriptions(self):
         self.subscriptions_open = True
         self.subscription_notice = ''
         self.resize_subscriptions()
-        self.request_subscriptions()
 
     def close_subscriptions(self):
         self.subscriptions_open = False
         self.subscription_editing = False
-        self.history_status.cancel_queued()
 
     def handle_subscriptions(self, event):
         key = event.key
@@ -55,7 +52,6 @@ class SubscriptionsMixin:
                     if added:
                         self.subscription_index = len(self.subscription_rows())-1
                         self.resize_subscriptions()
-                        self.request_subscriptions()
                 except ValueError:
                     self.subscription_notice = 'subscription_invalid'
                 except OSError:
@@ -65,7 +61,6 @@ class SubscriptionsMixin:
             return
         rows = self.subscription_rows()
         size = self.subscription_page.page_size
-        old_page = self.subscription_page.page
         if key in (pg.K_ESCAPE, pg.K_b):
             self.close_subscriptions()
         elif key in (pg.K_TAB, pg.K_LEFT, pg.K_RIGHT):
@@ -73,22 +68,19 @@ class SubscriptionsMixin:
             self.subscription_index = 0
             self.subscription_page.reset()
             self.subscription_notice = ''
-            self.request_subscriptions()
         elif key == pg.K_a:
             self.subscription_draft = ''
             self.field_cursor('subscription_draft').reset('')
             self.subscription_editing = True
             self.subscription_notice = ''
         elif key == pg.K_r:
-            self.request_subscriptions(force=True)
+            self.reload_subscriptions()
         elif key == pg.K_DELETE and rows:
             try:
                 self.subscriptions.remove(self.subscription_platform, rows[self.subscription_index])
                 self.subscription_index = min(self.subscription_index, max(0, len(self.subscription_rows())-1))
                 self.resize_subscriptions()
                 self.subscription_notice = 'subscription_removed'
-                self.history_status.prune(self.is_tracked_channel)
-                self.request_subscriptions()
             except OSError:
                 self.subscription_notice = 'subscription_save_error'
         elif key == pg.K_RETURN and rows:
@@ -101,8 +93,6 @@ class SubscriptionsMixin:
             step = {pg.K_UP:-1, pg.K_DOWN:1, pg.K_PAGEUP:-size, pg.K_PAGEDOWN:size, pg.K_HOME:-len(rows), pg.K_END:len(rows)}[key]
             self.subscription_index = max(0, min(len(rows)-1, self.subscription_index+step))
             self.subscription_page.page = self.subscription_index//size
-            if old_page != self.subscription_page.page:
-                self.request_subscriptions()
 
     def draw_subscriptions(self):
         w,h = self.screen.get_size()

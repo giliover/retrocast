@@ -111,7 +111,7 @@ class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, Primitives
                         self.resize_history_page()
                         if old_size!=self.history_page.page_size: self.request_history_page()
                     if event.type==pygame.VIDEORESIZE and self.subscriptions_open:
-                        self.resize_subscriptions(); self.request_subscriptions()
+                        self.resize_subscriptions()
                     dirty=True
             MONITOR.duration('ui.events', (time.perf_counter()-events_started)*1000)
             if not self.running: break

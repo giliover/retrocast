@@ -96,7 +96,7 @@ class PanelsMixin:
         self.rect(box,self.palette.panel,self.palette.accent)
         self.txt(self.tr('history').upper(),box.x+20,box.y+18,self.palette.accent,self.large)
         items=self.history_rows
-        self.txt(f"[O] {self.tr('history_sort')}: {self.tr('history_order_fixed' if self.history_available_first else 'history_sort_recent')}",box.x+20,box.y+45,self.palette.muted,self.small,maxwidth=box.width-40)
+        self.txt(f"[O] {self.tr('history_sort')}: {self.tr('history_order_fixed' if self.history_available_first else 'history_sort_recent')}  [R] {self.tr('subscription_refresh')}",box.x+20,box.y+45,self.palette.muted,self.small,maxwidth=box.width-40)
         editing=self.history_search_active
         query=self.history_search_draft if editing else self.history_query
         search=pygame.Rect(box.x+18,box.y+65,box.width-36,30)

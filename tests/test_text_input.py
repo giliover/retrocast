@@ -20,12 +20,12 @@ class TextInputTests(unittest.TestCase):
         self.assertEqual(c.viewport('abcdefgh',4),('fgh',3))
         c.edit('abcdefgh','home'); self.assertEqual(c.viewport('abcdefgh',4),('abcd',0))
         self.assertEqual(c.edit('abcdefgh','insert','x',8),'abcdefgh')
-    def test_search_clear_only_queries_on_enter(self):
+    def test_search_clear_without_network_requests(self):
         h=Harness(); h.history_status=FakeStatus(); h.key(pg.K_h); h.key(pg.K_SLASH)
         h.handle_key(SimpleNamespace(key=-1,mod=0,unicode='1')); h.key(pg.K_RETURN)
         h.key(pg.K_SLASH); h.handle_key(SimpleNamespace(key=pg.K_u,mod=pg.KMOD_CTRL,unicode=''))
-        self.assertEqual(h.history_search_draft,''); self.assertEqual(len(h.history_status.requests),2)
-        h.key(pg.K_RETURN); self.assertEqual(len(h.history_rows),12); self.assertEqual(len(h.history_status.requests),3)
+        self.assertEqual(h.history_search_draft,''); self.assertEqual(len(h.history_status.requests),0)
+        h.key(pg.K_RETURN); self.assertEqual(len(h.history_rows),12); self.assertEqual(len(h.history_status.requests),0)
     def test_url_keyboard_selection(self):
         h=Harness(); h.url='abc'; h.url_active=True; h.refresh_suggestions=lambda:None
         h.key(pg.K_HOME); h.handle_key(SimpleNamespace(key=-1,mod=0,unicode='x'))

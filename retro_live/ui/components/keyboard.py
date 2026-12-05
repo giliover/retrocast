@@ -52,6 +52,8 @@ class KeyboardMixin:
                 return
             if key == pg.K_ESCAPE:
                 self.close_history()
+            elif key == pg.K_r:
+                self.request_history_page(force=True)
             elif key == pg.K_o:
                 selected=self.history_rows[self.history_index] if self.history_rows else None
                 self.history_available_first=not getattr(self, 'history_available_first', True)
@@ -104,8 +106,6 @@ class KeyboardMixin:
     def close_history(self):
         self.history_open=False
         self.history_search_active=False
-        status=getattr(self, 'history_status', None)
-        if status is not None: status.cancel_queued()
 
     def refresh_history_order(self, reset=False, selected=None):
         # Snapshot membership only on a user action; page results never move
@@ -121,21 +121,19 @@ class KeyboardMixin:
         self.history_page.page=self.history_index//self.history_page.page_size
         self.request_history_page()
 
-    def request_history_page(self):
+    def request_history_page(self, force=False):
         status=getattr(self, 'history_status', None)
         if status is None: return
-        status.cancel_queued()
-        status.prune(getattr(self, 'is_tracked_channel', self.history.items))
         rows=self.history_page.view(self.history_rows)
-        self.history_batch=tuple(rows)
-        status.request(rows, force=True)
+        self.history_batch=tuple(rows) if force else ()
+        if force: status.request(rows, force=True)
         LOG.info("history_page_requested page=%d links=%d search=%s", self.history_page.page+1, len(rows), bool(self.history_query))
 
     def apply_history_results(self):
         # Called only on completion of a user-triggered batch, never by a timer.
         status=self.history_status
         batch=getattr(self,'history_batch', ())
-        if not batch or any(url in status.pending for url in batch): return
+        if not batch or any(status.state(url)=='checking' for url in batch): return
         self.history_batch=()
         size=self.history_page.page_size
         start=self.history_page.page*size

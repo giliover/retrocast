@@ -9,13 +9,12 @@ import time
 from urllib.parse import urlparse
 from .sources import validate_source
 from .performance import MONITOR
+from .status_store import StatusStore, status_key, LIMIT, STATES
 
 LOG = logging.getLogger('retrocast.application')
 WORKERS = 3
 CAPACITY = 30
 PROBE_TIMEOUT = 8
-TTL = 60
-ERROR_TTL = 20
 
 
 def probe(url):
@@ -46,10 +45,12 @@ def probe(url):
 
 class HistoryStatus:
     """Main thread owns cache/pending; workers communicate only via queues."""
-    def __init__(self, checker=probe, clock=time.monotonic):
+    def __init__(self, checker=probe, clock=time.monotonic, store=None):
         self.checker = checker
         self.clock = clock
-        self.cache = {}
+        self.store = store if store is not None else StatusStore()
+        self.cache = self.store.load()
+        self.dirty = False
         self.pending = set()
         self.jobs = queue.Queue(CAPACITY)
         self.results = queue.Queue(CAPACITY)
@@ -87,32 +88,47 @@ class HistoryStatus:
     def request(self, urls, force=False):
         if self.stop.is_set():
             return
-        now = self.clock()
-        self._start()
+        if not force:
+            return False
         scheduled = False
         for url in urls:
-            entry = self.cache.get(url)
-            if url in self.pending or (not force and entry and entry[1] > now):
+            key = status_key(url)
+            if not key or key in self.pending:
                 continue
             if len(self.pending) >= CAPACITY:
                 break
-            self.pending.add(url)
+            self._start()
+            self.pending.add(key)
             self.jobs.put_nowait(url)
             scheduled = True
         return scheduled
 
+    def _save(self):
+        if self.dirty:
+            try:
+                self.store.save(self.cache)
+                self.dirty = False
+            except OSError:
+                LOG.warning('Could not persist channel status')
+
     def poll(self, history, visible=False):
         changed = False
-        now = self.clock()
         for _ in range(CAPACITY):
             try:
                 url, state = self.results.get_nowait()
             except queue.Empty:
                 break
-            self.pending.discard(url)
-            if (history(url) if callable(history) else url in history):
-                self.cache[url] = (state, now + (ERROR_TTL if state == 'unknown' else TTL))
+            key = status_key(url)
+            self.pending.discard(key)
+            if key and state in STATES:
+                if self.cache.get(key) != state:
+                    if key not in self.cache and len(self.cache) >= LIMIT:
+                        del self.cache[next(iter(self.cache))]
+                    self.cache[key] = state
+                    self.dirty = True
             changed = True
+        if changed:
+            self._save()
         return changed
 
     def cancel_queued(self):
@@ -122,20 +138,21 @@ class HistoryStatus:
                 url = self.jobs.get_nowait()
             except queue.Empty:
                 break
-            self.pending.discard(url)
+            self.pending.discard(status_key(url))
 
     def state(self, url):
-        if url in self.pending:
+        key = status_key(url)
+        if key in self.pending:
             return 'checking'
-        entry = self.cache.get(url)
-        return entry[0] if entry else 'unknown'
+        return self.cache.get(key, 'unknown')
 
     def prune(self, history):
-        allowed = history if callable(history) else set(history).__contains__
-        for url in tuple(self.cache):
-            if not allowed(url):
-                del self.cache[url]
+        # Keep last-known results even after a channel leaves either list.
+        # The bounded store evicts the oldest inserted entry at capacity.
+        pass
 
     def close(self):
         self.stop.set()
         self.cancel_queued()
+        self.poll(None)
+        self._save()
