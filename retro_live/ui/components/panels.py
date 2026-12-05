@@ -19,7 +19,7 @@ class PanelsMixin:
         self.txt(self.tr('source'),30,82,self.palette.accent,self.small,maxwidth=105)
         self.url_box=pygame.Rect(145,76,max(100,w-177),30)
         self.draw_text_input(self.url_box,self.url,self.field_cursor('url'),self.url_active,self.tr('source_hint'))
-        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [U] {self.tr('source')}  [H] {self.tr('history')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
+        self.txt(f"[F3] {self.tr('performance')}  [K] {self.tr('help')}  |  [ENTER] {self.tr('watch')}  [U] {self.tr('source')}  [H] {self.tr('history')}  [B] {self.tr('subscriptions')}",20,128,self.palette.accent,self.small,maxwidth=w-40)
         video_w=max(320,int((w-58)*0.64)); right_x=video_w+38; right_w=w-right_x-20
         video=pygame.Rect(20,155,video_w,max(1,h-303))
         self.video_rect=video
@@ -49,6 +49,7 @@ class PanelsMixin:
         self.draw_suggestions()
         if self.history_open: self.draw_history()
         if self.perf_visible: self.draw_performance()
+        if getattr(self, 'subscriptions_open', False): self.draw_subscriptions()
         if self.help_open: self.draw_help()
         pygame.display.flip()
 
@@ -106,16 +107,7 @@ class PanelsMixin:
             rect=pygame.Rect(box.x+18,box.y+102+i*34,box.width-36,30)
             absolute=self.history_page.page*self.history_page.page_size+i
             selected=absolute==self.history_index
-            self.rect(rect,self.palette.accent if selected else self.palette.black,self.palette.edge)
-            state=self.history_status.state(url)
-            color={'online':(40,210,90),'offline':(235,65,65),'checking':self.palette.warning,'unknown':self.palette.muted}[state]
-            pygame.draw.circle(self.screen,self.palette.black,(rect.x+13,rect.centery),6)
-            pygame.draw.circle(self.screen,color,(rect.x+13,rect.centery),4)
-            label=self.tr('history_'+state)
-            fg=self.palette.black if selected else self.palette.text
-            label_width=self.small.size(label)[0]
-            self.txt(label,rect.right-label_width-8,rect.y+6,fg,self.small)
-            self.txt(f'{absolute+1:02d}  {url}',rect.x+25,rect.y+6,fg,self.small,max(0,rect.width-label_width-45))
+            self.draw_channel_row(rect, f'{absolute+1:02d}  {url}', self.history_status.state(url), selected)
         y=box.bottom-45
         self.txt((f"[CTRL+U] {self.tr('clear_field')} [ENTER] {self.tr('history_search')} [ESC] {self.tr('close')}" if editing else '[PgUp/PgDn] '+self.history_page.label(len(items))+f" [↑/↓] {self.tr('select')} [ENTER] {self.tr('open')} [ESC] {self.tr('close')}"),box.x+20,y+6,self.palette.accent,self.small,maxwidth=box.width-40)
 

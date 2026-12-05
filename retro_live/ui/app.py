@@ -27,7 +27,10 @@ from .components.keyboard import KeyboardMixin
 from .components.help import HelpMixin
 from .components.text_input import TextInputMixin
 
-class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, ControlsMixin, SettingsMixin, KeyboardMixin, HelpMixin):
+from .components.subscriptions import SubscriptionsMixin
+from .components.channel_status import ChannelStatusMixin
+
+class RetroUI(SubscriptionsMixin, ChannelStatusMixin, TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, ControlsMixin, SettingsMixin, KeyboardMixin, HelpMixin):
     def __init__(self):
         pygame.init()
         pygame.display.set_caption('RetroCast')
@@ -52,6 +55,7 @@ class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, Controls
         self.notice=self.tr('ready')
         self.history=SourceHistory()
         self.history_status=HistoryStatus()
+        self.init_subscriptions()
         self.suggestions=[]
         self.suggestion_idx=0
         self.show_suggestions=False
@@ -76,6 +80,9 @@ class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, Controls
         self._scaled_frame=None
         self._scaled_frame_key=None
 
+
+    def is_tracked_channel(self, url):
+        return url in self.history.items or self.subscriptions.contains(url)
 
     def run(self):
         pygame.event.set_blocked([pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEWHEEL])
@@ -103,6 +110,8 @@ class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, Controls
                         old_size=self.history_page.page_size
                         self.resize_history_page()
                         if old_size!=self.history_page.page_size: self.request_history_page()
+                    if event.type==pygame.VIDEORESIZE and self.subscriptions_open:
+                        self.resize_subscriptions(); self.request_subscriptions()
                     dirty=True
             MONITOR.duration('ui.events', (time.perf_counter()-events_started)*1000)
             if not self.running: break
@@ -110,10 +119,10 @@ class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, Controls
             old_caption=self.session.caption
             with measure('ui.session_poll'):
                 changed=self.session.poll()
-            status_changed=self.history_status.poll(self.history.items)
+            status_changed=self.history_status.poll(self.is_tracked_channel)
             if status_changed and self.history_open:
                 self.apply_history_results()
-            dirty=dirty or (status_changed and self.history_open)
+            dirty=dirty or (status_changed and (self.history_open or self.subscriptions_open))
             dirty=dirty or changed or old_status!=self.session.status or old_caption!=self.session.caption
             if self.session.running and self.session.video.position is None and self.frame is not None:
                 self.frame=None; self._scaled_frame=None; self._scaled_frame_key=None; dirty=True
@@ -131,7 +140,7 @@ class RetroUI(TextInputMixin, PrimitivesMixin, VideoMixin, PanelsMixin, Controls
             self._spinner_tick = spinner_tick
             if dirty or item or animate:
                 with measure('ui.draw'):
-                    if not dirty and not self.video_fullscreen and not self.history_open and not self.show_suggestions and not self.perf_visible and not self.help_open:
+                    if not dirty and not self.video_fullscreen and not self.history_open and not self.subscriptions_open and not self.show_suggestions and not self.perf_visible and not self.help_open:
                         self.draw_video_region(self.video_rect)
                         pygame.display.update(self.video_rect)
                         MONITOR.increment('ui.partial_draws')

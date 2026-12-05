@@ -20,6 +20,9 @@ ACTIONS = {
 class KeyboardMixin:
     def handle_key(self, event):
         key = event.key
+        if getattr(self, 'subscriptions_open', False):
+            self.handle_subscriptions(event)
+            return
         if getattr(self, 'help_open', False):
             if key in (pg.K_ESCAPE, pg.K_k): self.help_open=False
             elif key in (pg.K_PAGEUP,pg.K_PAGEDOWN,pg.K_UP,pg.K_DOWN):
@@ -85,6 +88,7 @@ class KeyboardMixin:
         if key == pg.K_ESCAPE: self.running=False
         elif key in (pg.K_F11,pg.K_f): self.action('fullscreen')
         elif key == pg.K_F3: self.perf_visible=not self.perf_visible
+        elif key == pg.K_b: self.open_subscriptions()
         elif key == pg.K_u:
             self.url_active=True; self.field_cursor('url').reset(self.url); self.refresh_suggestions()
         elif key in ACTIONS: self.action(ACTIONS[key])
@@ -121,7 +125,7 @@ class KeyboardMixin:
         status=getattr(self, 'history_status', None)
         if status is None: return
         status.cancel_queued()
-        status.prune(self.history.items)
+        status.prune(getattr(self, 'is_tracked_channel', self.history.items))
         rows=self.history_page.view(self.history_rows)
         self.history_batch=tuple(rows)
         status.request(rows, force=True)

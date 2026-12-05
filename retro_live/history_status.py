@@ -110,7 +110,7 @@ class HistoryStatus:
             except queue.Empty:
                 break
             self.pending.discard(url)
-            if url in history:
+            if (history(url) if callable(history) else url in history):
                 self.cache[url] = (state, now + (ERROR_TTL if state == 'unknown' else TTL))
             changed = True
         return changed
@@ -131,9 +131,9 @@ class HistoryStatus:
         return entry[0] if entry else 'unknown'
 
     def prune(self, history):
-        allowed = set(history)
+        allowed = history if callable(history) else set(history).__contains__
         for url in tuple(self.cache):
-            if url not in allowed:
+            if not allowed(url):
                 del self.cache[url]
 
     def close(self):
